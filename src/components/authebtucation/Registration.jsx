@@ -7,6 +7,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { USER_API_ENDPOINT } from "@/utils/data";
 import axios from "axios";
 import { toast } from "sonner";
+import { useDispatch, useSelector } from "react-redux";
+import { setLoading } from "@/redux/authSlice";
 // import { toast } from "../ui/toast";
 
 const Registration = () => {
@@ -20,6 +22,9 @@ const Registration = () => {
   });
 
   const navigate = useNavigate();
+     const dispatch = useDispatch();
+
+  const { loading } = useSelector((store) => store.auth);
 
   const eventHandler = (e) => {
     const { name, value } = e.target;
@@ -59,6 +64,7 @@ const Registration = () => {
     }
 
     try {
+      dispatch(setLoading(true)); // Set loading state to true before the API call
       const res = await axios.post(`${USER_API_ENDPOINT}/register`, formData, {
         withCredentials: true,
       });
@@ -72,13 +78,13 @@ const Registration = () => {
         error.response?.data?.message ||
           "Registration failed. Please try again.",
       );
+    } finally {
+      dispatch(setLoading(false)); // Set loading state to false after the API call
     }
   };
 
   return (
     <div>
-      <Navbar />
-
       <div className="flex items-center justify-center max-w-7xl mx-auto my-7">
         <form
           onSubmit={submitHandler}
@@ -187,12 +193,18 @@ const Registration = () => {
           </div>
 
           {/* Submit */}
-          <button
-            type="submit"
-            className="bg-blue-500 w-full text-white py-2 my-3 px-4 rounded-md hover:bg-blue-600"
-          >
+       {loading ? (
+           <div className="flex items-center justify-center my-10">
+            <div className="spinner-border animate-spin inline-block w-8 h-8 border-4 rounded-full text-blue-500" role="status">
+              <span className="sr-only">Loading...</span>
+                
+            </div>
+           </div>
+          ) : (
+             <button type="submit" className="bg-blue-500 w-full text-white py-2 my-3 px-4 rounded-md hover:bg-blue-600">
             Register
           </button>
+          )}
 
           <p className="text-md text-gray-600 my-2">
             Already have an account?{" "}

@@ -7,6 +7,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { USER_API_ENDPOINT } from "@/utils/data";
 import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import { setLoading, setUser } from "@/redux/authSlice";
+import { RadioGroup } from "../ui/radio-group";
+import { Button } from "../ui/button";
+import { Loader2 } from "lucide-react";
 
 const Login = () => {
   const [input, setInput] = useState({
@@ -15,8 +20,9 @@ const Login = () => {
     role: "student",
   });
 
-    const navigate = useNavigate();
-
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { loading } = useSelector((store) => store.auth);
 
   const eventHandler = (e) => {
     setInput({
@@ -25,36 +31,38 @@ const Login = () => {
     });
   };
 
- const submitHandler = async (e) => {
+  const submitHandler = async (e) => {
     e.preventDefault();
 
-
     try {
-      console.log(input);
+      dispatch(setLoading(true)); // Set loading state to true before the API call
       // Here you can add your API call to submit the registration data
       const res = await axios.post(`${USER_API_ENDPOINT}/login`, input, {
-
         headers: {
-
           "Content-Type": "application/json",
         },
-       
+
         withCredentials: true, // Include credentials if needed
       });
 
       if (res.data.success) {
+        dispatch(setUser(res.data.user))
         navigate("/login");
-        toast.add(res.data.message || "Login successful!");
+        toast.success(res.data.message || "Login successful!");
       }
     } catch (error) {
       console.error("Error during login:", error);
-      toast.add(error.response?.data?.message || "Login failed. Please try again.");
+      toast.error(
+        error.response?.data?.message || "Login failed. Please try again.",
+      );
+    } finally {
+      dispatch(setLoading(false)); // Set loading state to false after the API call
     }
   };
 
   return (
     <div>
-      <Navbar />
+      <RadioGroup> </RadioGroup>
 
       <div className="flex items-center justify-center max-w-7xl mx-auto my-7">
         <form
@@ -92,50 +100,62 @@ const Login = () => {
           </div>
 
           {/* Role */}
-          <div className="flex items-center gap-6 my-4">
-            <div className="flex items-center gap-3">
-              <Input
-                id="student"
-                type="radio"
-                name="role"
-                value="student"
-                checked={input.role === "student"}
-                onChange={eventHandler}
-                className="cursor-pointer"
-              />
+          <div className=" flex items-center justify-between">
+            <RadioGroup className="flex items-center gap-6">
+              <div className="flex items-center gap-3">
+                <Input
+                  type="radio"
+                  name="role"
+                  value="student"
+                  checked={input.role === "student"}
+                  onChange={eventHandler}
+                  className="cursor-pointer"
+                />
 
-              <Label htmlFor="student">Student</Label>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Input
-                id="recruiter"
-                type="radio"
-                name="role"
-                value="recruiter"
-                checked={input.role === "recruiter"}
-                onChange={eventHandler}
-                className="cursor-pointer"
-              />
-
-              <Label htmlFor="recruiter">Recruiter</Label>
-            </div>
+                <Label htmlFor="r1" value={input.role} onChange={eventHandler}>
+                  Student
+                </Label>
+              </div>
+              <div className="flex items-center gap-3">
+                <Input
+                  type="radio"
+                  name="role"
+                  value="recruiter"
+                  className="cursor-pointer"
+                  checked={input.role === "recruiter"}
+                  onChange={eventHandler}
+                />
+                <Label htmlFor="r2" value={input.role} onChange={eventHandler}>
+                  Recruiter
+                </Label>
+              </div>
+            </RadioGroup>
           </div>
 
-          {/* Submit */}
-          <button
+                    {/* Submit */}
+
+
+          {loading ? (
+           <div className="flex items-center justify-center my-10">
+            <div className="spinner-border animate-spin inline-block w-8 h-8 border-4 rounded-full text-blue-500" role="status">
+              <span className="sr-only">Loading...</span>
+                
+            </div>
+           </div>
+          ) : (
+            <button
             type="submit"
             className="bg-blue-500 w-full text-white py-2 my-3 px-4 rounded-md hover:bg-blue-600"
           >
             Login
           </button>
+          )}
+
+         
 
           <p className="text-md text-gray-600 my-2">
             You have no account?{" "}
-            <Link
-              to="/register"
-              className="text-blue-500 hover:underline"
-            >
+            <Link to="/register" className="text-blue-500 hover:underline">
               Register
             </Link>
           </p>

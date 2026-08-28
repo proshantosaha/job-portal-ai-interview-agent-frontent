@@ -1,0 +1,327 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import {
+  BriefcaseBusiness,
+  Building2,
+  Clock3,
+  MapPin,
+  Users,
+  Wallet,
+} from "lucide-react";
+
+const Description = () => {
+  const isApplied = false;
+
+  return (
+    <section className="mx-auto my-8 max-w-7xl px-4">
+      <div className="grid gap-8 lg:grid-cols-3">
+
+        {/* ================= Job Description ================= */}
+        <main className="lg:col-span-2">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+
+            {/* Job Header */}
+            <div className="border-b pb-6">
+              <p className="text-sm font-medium text-[#6A38C2]">
+                Job Details
+              </p>
+
+              <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">
+                Frontend Developer
+              </h1>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
+                <span className="flex items-center gap-1.5">
+                  <Building2 className="h-4 w-4" />
+                  Google
+                </span>
+
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4" />
+                  Dhaka, Bangladesh
+                </span>
+
+                <span className="flex items-center gap-1.5">
+                  <Clock3 className="h-4 w-4" />
+                  Posted 3 days ago
+                </span>
+              </div>
+
+              {/* Badges */}
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Badge
+                  variant="secondary"
+                  className="bg-purple-50 px-3 py-1 text-[#6A38C2]"
+                >
+                  Full Time
+                </Badge>
+
+                <Badge
+                  variant="secondary"
+                  className="bg-red-50 px-3 py-1 text-red-500"
+                >
+                  Remote
+                </Badge>
+
+                <Badge
+                  variant="secondary"
+                  className="bg-blue-50 px-3 py-1 text-blue-500"
+                >
+                  10 Positions
+                </Badge>
+              </div>
+            </div>
+
+            {/* Job Description */}
+            <section className="mt-8">
+              <h2 className="text-xl font-bold text-gray-900">
+                Job Description
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-gray-600 md:text-base">
+                We are looking for a skilled Frontend Developer to join our
+                team. You will work closely with designers and backend
+                developers to build modern, responsive, and user-friendly web
+                applications. The ideal candidate should have a strong
+                understanding of frontend technologies and a passion for
+                creating great user experiences.
+              </p>
+            </section>
+
+            {/* Requirements */}
+            <section className="mt-8">
+              <h2 className="text-xl font-bold text-gray-900">
+                Requirements
+              </h2>
+
+              <ul className="mt-4 space-y-3 text-sm leading-6 text-gray-600 md:text-base">
+                <li className="flex gap-3">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
+                  Strong knowledge of JavaScript and React.
+                </li>
+
+                <li className="flex gap-3">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
+                  Experience with responsive web design.
+                </li>
+
+                <li className="flex gap-3">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
+                  Good knowledge of REST APIs.
+                </li>
+
+                <li className="flex gap-3">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
+                  Experience with Git and version control.
+                </li>
+
+                <li className="flex gap-3">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
+                  Ability to work effectively in a team environment.
+                </li>
+              </ul>
+            </section>
+
+            {/* Job Information */}
+            <section className="mt-8 border-t pt-8">
+              <h2 className="text-xl font-bold text-gray-900">
+                Job Information
+              </h2>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-3">
+
+                {/* Job Type */}
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                  <div className="flex items-center gap-2 text-gray-500">
+                    <BriefcaseBusiness className="h-4 w-4" />
+                    <span className="text-sm">Job Type</span>
+                  </div>
+
+                  <p className="mt-2 font-semibold text-gray-900">
+                    Full Time
+                  </p>
+                </div>
+
+                {/* Salary */}
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                  <div className="flex items-center gap-2 text-gray-500">
+                    <Wallet className="h-4 w-4" />
+                    <span className="text-sm">Salary</span>
+                  </div>
+
+                  <p className="mt-2 font-semibold text-[#FF6B00]">
+                    50k - 80k
+                  </p>
+                </div>
+
+                {/* Applications */}
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                  <div className="flex items-center gap-2 text-gray-500">
+                    <Users className="h-4 w-4" />
+                    <span className="text-sm">Applications</span>
+                  </div>
+
+                  <p className="mt-2 font-semibold text-[#6A38C2]">
+                    10 Applicants
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        {/* ================= Job Overview ================= */}
+        <aside>
+          <div className="sticky top-5 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+
+            <h2 className="text-xl font-bold text-gray-900">
+              Job Overview
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              Everything you need to know about this position.
+            </p>
+
+            {/* Overview Items */}
+            <div className="mt-6 space-y-5">
+
+              {/* Salary */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg bg-orange-50 p-2">
+                    <Wallet className="h-4 w-4 text-[#FF6B00]" />
+                  </div>
+
+                  <span className="text-sm text-gray-500">
+                    Salary
+                  </span>
+                </div>
+
+                <Badge
+                  variant="ghost"
+                  className="font-semibold text-[#FF6B00]"
+                >
+                  50k - 80k
+                </Badge>
+              </div>
+
+              {/* Location */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg bg-blue-50 p-2">
+                    <MapPin className="h-4 w-4 text-blue-500" />
+                  </div>
+
+                  <span className="text-sm text-gray-500">
+                    Location
+                  </span>
+                </div>
+
+                <span className="text-sm font-medium text-gray-900">
+                  Dhaka
+                </span>
+              </div>
+
+              {/* Experience */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg bg-gray-100 p-2">
+                    <Clock3 className="h-4 w-4 text-gray-500" />
+                  </div>
+
+                  <span className="text-sm text-gray-500">
+                    Experience
+                  </span>
+                </div>
+
+                <span className="text-sm font-medium text-gray-900">
+                  2+ Years
+                </span>
+              </div>
+
+              {/* Job Type */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg bg-purple-50 p-2">
+                    <BriefcaseBusiness className="h-4 w-4 text-[#6A38C2]" />
+                  </div>
+
+                  <span className="text-sm text-gray-500">
+                    Job Type
+                  </span>
+                </div>
+
+                <Badge
+                  variant="ghost"
+                  className="font-semibold text-[#6A38C2]"
+                >
+                  Full Time
+                </Badge>
+              </div>
+
+              {/* Work Mode */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg bg-red-50 p-2">
+                    <Building2 className="h-4 w-4 text-red-500" />
+                  </div>
+
+                  <span className="text-sm text-gray-500">
+                    Work Mode
+                  </span>
+                </div>
+
+                <Badge
+                  variant="ghost"
+                  className="font-semibold text-red-500"
+                >
+                  Remote
+                </Badge>
+              </div>
+
+              {/* Positions */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg bg-blue-50 p-2">
+                    <Users className="h-4 w-4 text-blue-500" />
+                  </div>
+
+                  <span className="text-sm text-gray-500">
+                    Positions
+                  </span>
+                </div>
+
+                <Badge
+                  variant="ghost"
+                  className="font-semibold text-blue-500"
+                >
+                  10
+                </Badge>
+              </div>
+            </div>
+
+            {/* Apply Button */}
+            <div className="mt-7 border-t pt-6">
+              <Button
+                disabled={isApplied}
+                className="h-12 w-full rounded-lg bg-[#6A38C2] font-semibold text-white shadow-sm transition-all hover:bg-[#5a2fa8] hover:shadow-md disabled:cursor-not-allowed disabled:bg-gray-400"
+              >
+                {isApplied ? "Already Applied" : "Apply Now"}
+              </Button>
+
+              {!isApplied && (
+                <p className="mt-3 text-center text-xs text-gray-500">
+                  Make sure your profile and resume are updated before
+                  applying.
+                </p>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+};
+
+export default Description;
+

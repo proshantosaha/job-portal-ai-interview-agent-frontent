@@ -1,0 +1,61 @@
+import App from "@/App";
+import Login from "@/components/authebtucation/Login";
+import Registration from "@/components/authebtucation/Registration";
+import Browse from "@/components/components_lite/Browse";
+import Description from "@/components/components_lite/Description";
+import Home from "@/components/components_lite/Home";
+import Jobs from "@/components/components_lite/Jobs";
+import PrivacyPolicy from "@/components/components_lite/Privecypolicy";
+import Profile from "@/components/components_lite/Profile";
+import TermsConditions from "@/components/components_lite/TermsConditions";
+import React from "react";
+import { createBrowserRouter } from "react-router-dom";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <App />,
+    children: [
+      {
+        path: "/",
+        element: <Home />,
+      },
+      {
+        path: "/login",
+        element: <Login />,
+      },
+      {
+        path: "/register",
+        element: <Registration />,
+      },
+      {
+        path: "/description/:id",
+        element: <Description />,
+      },
+
+      {
+        path: "/privacypolicy",
+        element: <PrivacyPolicy />,
+      },
+      {
+        path: "/termsconditions",
+        element: <TermsConditions />,
+      },
+
+      {
+        path: "/jobs",
+        element: <Jobs />,
+      },
+      {
+        path: "/browse",
+        element: <Browse />,
+      },
+      {
+        path: "/profile",
+        element: <Profile />,
+      },
+    ],
+  },
+]);
+
+export default router;
