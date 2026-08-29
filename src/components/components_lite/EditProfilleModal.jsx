@@ -16,6 +16,7 @@ import axios from "axios";
 import { USER_API_ENDPOINT } from "@/utils/data";
 import { toast } from "sonner";
 import { setUser } from "@/redux/authSlice";
+import { Loader2 } from "lucide-react";
 
 const EditProfilleModal = ({ open, setOpen }) => {
   const [loading, setLoading] = useState(false);
@@ -242,8 +243,7 @@ const EditProfilleModal = ({ open, setOpen }) => {
             >
               {loading ? (
                 <>
-                  <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  Saving...
+                <Loader2 className="mr-2 h-4 w-4 animate-spin"/> Saving...
                 </>
               ) : (
                 "Save Changes"

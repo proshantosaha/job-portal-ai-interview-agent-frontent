@@ -1,14 +1,15 @@
-import Navbar from "./Navbar";
-import Job from "./Job";
 import JobCard from "../reUseComponent/JobCard";
 
+const randomJobs = Array.from({ length: 10 }, (_, index) => index + 1);
 
 const Browse = () => {
   return (
-    <div>
+    <div className="mx-auto mt-5 max-w-7xl px-2">
 
-      <main className="mx-auto my-10 max-w-7xl px-4">
-       <JobCard  showActions={true}/>
+      <main className="grid grid-cols-1 gap-6 my-10 sm:grid-cols-2 lg:grid-cols-3">
+      {randomJobs.slice(0,6).map((job) => (
+          <JobCard key={job} />
+        ))}
       </main>
     </div>
   );
