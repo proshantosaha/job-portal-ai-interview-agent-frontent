@@ -1,13 +1,24 @@
-import { Link } from "react-router-dom";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../ui/popover";
 import { Button } from "../ui/button";
 import { Avatar, AvatarImage } from "../ui/avatar";
-import { LogOut, Menu, User2 } from "lucide-react";
-import { useSelector } from "react-redux";
-import store from "@/redux/store";
+import { LogOut, User2 } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
+import { toast } from "sonner";
+import { setUser } from "@/redux/authSlice";
+import { USER_API_ENDPOINT } from "@/utils/data";
 
 const Navbar = () => {
-  const {user} = useSelector((store)=>store.auth);
+  const { user } = useSelector((store) => store.auth);
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -15,18 +26,43 @@ const Navbar = () => {
     { name: "Browse", path: "/browse" },
   ];
 
+  const logoutHandler = async () => {
+    try {
+      const res = await axios.get(
+        `${USER_API_ENDPOINT}/logout`,
+        {
+          withCredentials: true,
+        }
+      );
+
+      if (res.data.success) {
+        dispatch(setUser(null));
+        toast.success(res.data.message);
+        navigate("/");
+      }
+    } catch (error) {
+      console.log("Logout Error:", error);
+
+      toast.error(
+        error.response?.data?.message || "Logout failed"
+      );
+    }
+  };
+
   return (
     <header className="border-b bg-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+
         {/* Logo */}
-        <Link to="/" className="shrink-0">
-          <h1 className="text-xl font-bold sm:text-2xl">
+        <Link to="/">
+          <h1 className="text-2xl font-bold sm:text-3xl">
             Job <span className="text-[#3B82F6]">Portal</span>
           </h1>
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="flex items-center gap-8">
+
+          {/* Navigation */}
           <nav>
             <ul className="flex items-center gap-6">
               {navLinks.map((link) => (
@@ -42,10 +78,14 @@ const Navbar = () => {
             </ul>
           </nav>
 
+          {/* Auth Section */}
           {!user ? (
             <div className="flex items-center gap-3">
+
               <Link to="/login">
-                <Button variant="outline">Login</Button>
+                <Button variant="outline">
+                  Login
+                </Button>
               </Link>
 
               <Link to="/register">
@@ -53,100 +93,83 @@ const Navbar = () => {
                   Register
                 </Button>
               </Link>
+
             </div>
           ) : (
-            <UserMenu />
-          )}
-        </div>
+            <Popover>
 
-        {/* Mobile Navigation */}
-        <div className="md:hidden">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </PopoverTrigger>
+              <PopoverTrigger asChild>
+                <Avatar className="cursor-pointer">
+                  <AvatarImage
+                    src={
+                      user?.profile?.profilePhoto ||
+                      "https://github.com/shadcn.png"
+                    }
+                    alt={user?.fullName || "Profile"}
+                  />
+                </Avatar>
+              </PopoverTrigger>
 
-            <PopoverContent className="mr-4 w-56">
-              <div className="flex flex-col gap-2">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    to={link.path}
-                    className="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-gray-100"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
+              <PopoverContent className="w-80">
 
-                <div className="my-2 border-t" />
+                {/* User Info */}
+                <div className="flex items-start gap-4">
 
-                {!user ? (
-                  <div className="flex flex-col gap-2">
-                    <Link to="/login">
-                      <Button variant="outline" className="w-full">
-                        Login
-                      </Button>
-                    </Link>
+                  <Avatar>
+                    <AvatarImage
+                      src={
+                        user?.profile?.profilePhoto ||
+                        "https://github.com/shadcn.png"
+                      }
+                      alt={user?.fullName || "Profile"}
+                    />
+                  </Avatar>
 
-                    <Link to="/register">
-                      <Button className="w-full bg-red-400 hover:bg-red-500">
-                        Register
-                      </Button>
-                    </Link>
+                  <div>
+                    <h3 className="font-medium">
+                      {user?.fullName}
+                    </h3>
+
+                    <p className="text-sm text-muted-foreground">
+                      {user?.profile?.bio ||
+                        "Welcome back to Job Portal"}
+                    </p>
                   </div>
-                ) : (
-                  <UserMenu />
-                )}
-              </div>
-            </PopoverContent>
-          </Popover>
+
+                </div>
+
+                {/* Actions */}
+                <div className="mt-4 border-t pt-3">
+
+                  <Link to="/profile">
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start gap-2"
+                    >
+                      <User2 className="h-4 w-4" />
+                      View Profile
+                    </Button>
+                  </Link>
+
+                  <Button
+                    onClick={logoutHandler}
+                    variant="ghost"
+                    className="w-full justify-start gap-2"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Logout
+                  </Button>
+
+                </div>
+
+              </PopoverContent>
+
+            </Popover>
+          )}
+
         </div>
       </div>
     </header>
-  );
-};
-
-const UserMenu = () => {
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Avatar className="cursor-pointer">
-          <AvatarImage src="https://github.com/shadcn.png" />
-        </Avatar>
-      </PopoverTrigger>
-
-      <PopoverContent className="w-72">
-        <div className="flex items-start gap-3">
-          <Avatar>
-            <AvatarImage src="https://github.com/shadcn.png" />
-          </Avatar>
-
-          <div>
-            <h3 className="font-semibold">Proshanto</h3>
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              Welcome back to your job portal account.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4 border-t pt-3">
-          <Link to="/profile">
-            <Button variant="ghost" className="w-full justify-start gap-2">
-              <User2 className="h-4 w-4" />
-              View Profile
-            </Button>
-          </Link>
-
-          <Button variant="ghost" className="w-full justify-start gap-2">
-            <LogOut className="h-4 w-4" />
-            Logout
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
   );
 };
 
