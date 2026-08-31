@@ -1,10 +1,15 @@
 import Navbar from "./Navbar";
 import FilterCard from "./FilterCard";
 import Job from "./Job";
+import { useSelector } from "react-redux";
+import JobCard from "../reUseComponent/JobCard";
 
-const jobsArray = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+// const jobsArray = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const Jobs = () => {
+    const { allJobs } = useSelector((store) => store.job);
+    
+
   return (
     <div>
 
@@ -15,7 +20,8 @@ const Jobs = () => {
             <FilterCard />
           </aside>
 
-          {jobsArray.length === 0 ? (
+          {allJobs.length === 0 ? (
+
             <div className="flex flex-1 items-center justify-center">
               <span className="text-gray-500">
                 Jobs not found
@@ -24,8 +30,8 @@ const Jobs = () => {
           ) : (
             <div className="h-[88vh] flex-1 overflow-y-auto pb-5">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {jobsArray.map((item) => (
-                  <Job key={item} />
+                {allJobs?.map((job) => (
+                  <JobCard key={job._id} job={job}  showActions={true} />
                 ))}
               </div>
             </div>

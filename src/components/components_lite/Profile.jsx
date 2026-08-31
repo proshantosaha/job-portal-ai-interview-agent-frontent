@@ -39,12 +39,15 @@ const Profile = () => {
 
         {/* Profile Header */}
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-          <Avatar className="h-24 w-24 shrink-0">
-            <AvatarImage
-              src="https://github.com/shadcn.png"
-              alt={user.fullName || "Profile"}
-            />
-          </Avatar>
+          <Avatar className="cursor-pointer">
+                  <AvatarImage
+                    src={
+                      user?.profile?.profilePhoto ||
+                      "https://github.com/shadcn.png"
+                    }
+                    alt={user?.fullName || "Profile"}
+                  />
+                </Avatar>
 
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-gray-900">
