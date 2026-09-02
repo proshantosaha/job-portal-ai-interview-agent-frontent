@@ -1,3 +1,5 @@
+
+import { useParams } from "react-router-dom";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import {
@@ -8,121 +10,177 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import useGetSingleJob from "../hooks/useGetSingleJob";
+import { useSelector } from "react-redux";
 
 const Description = () => {
+  const { id } = useParams();
+
+  const { loading, error } = useGetSingleJob(id);
+
+  const { singleJob } = useSelector((store) => store.job);
+
   const isApplied = false;
+
+  // Loading
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="text-lg font-medium text-gray-500">
+          Loading job details...
+        </p>
+      </div>
+    );
+  }
+
+  // Error
+  if (error) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="text-lg font-medium text-red-500">
+          {error}
+        </p>
+      </div>
+    );
+  }
+
+  // No job
+  if (!singleJob) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="text-lg font-medium text-gray-500">
+          Job not found.
+        </p>
+      </div>
+    );
+  }
+
+  const {
+    title,
+    description,
+    requirements,
+    location,
+    salary,
+    jobType,
+    position,
+    experience,
+    company,
+    createdAt,
+    application,
+  } = singleJob;
 
   return (
     <section className="mx-auto my-8 max-w-7xl px-4">
       <div className="grid gap-8 lg:grid-cols-3">
 
-        {/* ================= Job Description ================= */}
+        {/* ================= JOB DESCRIPTION ================= */}
         <main className="lg:col-span-2">
           <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
 
             {/* Job Header */}
             <div className="border-b pb-6">
+
               <p className="text-sm font-medium text-[#6A38C2]">
                 Job Details
               </p>
 
               <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">
-                Frontend Developer
+                {title}
               </h1>
 
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
+
+                {/* Company */}
                 <span className="flex items-center gap-1.5">
                   <Building2 className="h-4 w-4" />
-                  Google
+                  {company?.name || "Company"}
                 </span>
 
+                {/* Location */}
                 <span className="flex items-center gap-1.5">
                   <MapPin className="h-4 w-4" />
-                  Dhaka, Bangladesh
+                  {location}
                 </span>
 
+                {/* Posted Date */}
                 <span className="flex items-center gap-1.5">
                   <Clock3 className="h-4 w-4" />
-                  Posted 3 days ago
+
+                  {createdAt
+                    ? `Posted ${new Date(
+                        createdAt
+                      ).toLocaleDateString()}`
+                    : "Recently Posted"}
                 </span>
               </div>
 
               {/* Badges */}
               <div className="mt-5 flex flex-wrap gap-2">
+
+                {/* Job Type */}
                 <Badge
                   variant="secondary"
                   className="bg-purple-50 px-3 py-1 text-[#6A38C2]"
                 >
-                  Full Time
+                  {jobType}
                 </Badge>
 
+                {/* Work Mode */}
                 <Badge
                   variant="secondary"
                   className="bg-red-50 px-3 py-1 text-red-500"
                 >
-                  Remote
+                  {jobType === "Remote" ? "Remote" : location}
                 </Badge>
 
+                {/* Position */}
                 <Badge
                   variant="secondary"
                   className="bg-blue-50 px-3 py-1 text-blue-500"
                 >
-                  10 Positions
+                  {position} Positions
                 </Badge>
               </div>
             </div>
 
-            {/* Job Description */}
+            {/* ================= JOB DESCRIPTION ================= */}
             <section className="mt-8">
               <h2 className="text-xl font-bold text-gray-900">
                 Job Description
               </h2>
 
-              <p className="mt-3 text-sm leading-7 text-gray-600 md:text-base">
-                We are looking for a skilled Frontend Developer to join our
-                team. You will work closely with designers and backend
-                developers to build modern, responsive, and user-friendly web
-                applications. The ideal candidate should have a strong
-                understanding of frontend technologies and a passion for
-                creating great user experiences.
+              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-gray-600 md:text-base">
+                {description}
               </p>
             </section>
 
-            {/* Requirements */}
+            {/* ================= REQUIREMENTS ================= */}
             <section className="mt-8">
               <h2 className="text-xl font-bold text-gray-900">
                 Requirements
               </h2>
 
-              <ul className="mt-4 space-y-3 text-sm leading-6 text-gray-600 md:text-base">
-                <li className="flex gap-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
-                  Strong knowledge of JavaScript and React.
-                </li>
+              {requirements?.length > 0 ? (
+                <ul className="mt-4 space-y-3 text-sm leading-6 text-gray-600 md:text-base">
+                  {requirements.map((requirement, index) => (
+                    <li
+                      key={index}
+                      className="flex gap-3"
+                    >
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
 
-                <li className="flex gap-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
-                  Experience with responsive web design.
-                </li>
-
-                <li className="flex gap-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
-                  Good knowledge of REST APIs.
-                </li>
-
-                <li className="flex gap-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
-                  Experience with Git and version control.
-                </li>
-
-                <li className="flex gap-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#6A38C2]" />
-                  Ability to work effectively in a team environment.
-                </li>
-              </ul>
+                      <span>{requirement}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-sm text-gray-500">
+                  No requirements provided.
+                </p>
+              )}
             </section>
 
-            {/* Job Information */}
+            {/* ================= JOB INFORMATION ================= */}
             <section className="mt-8 border-t pt-8">
               <h2 className="text-xl font-bold text-gray-900">
                 Job Information
@@ -134,11 +192,14 @@ const Description = () => {
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                   <div className="flex items-center gap-2 text-gray-500">
                     <BriefcaseBusiness className="h-4 w-4" />
-                    <span className="text-sm">Job Type</span>
+
+                    <span className="text-sm">
+                      Job Type
+                    </span>
                   </div>
 
                   <p className="mt-2 font-semibold text-gray-900">
-                    Full Time
+                    {jobType}
                   </p>
                 </div>
 
@@ -146,11 +207,14 @@ const Description = () => {
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                   <div className="flex items-center gap-2 text-gray-500">
                     <Wallet className="h-4 w-4" />
-                    <span className="text-sm">Salary</span>
+
+                    <span className="text-sm">
+                      Salary
+                    </span>
                   </div>
 
                   <p className="mt-2 font-semibold text-[#FF6B00]">
-                    50k - 80k
+                    ${salary}
                   </p>
                 </div>
 
@@ -158,11 +222,14 @@ const Description = () => {
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                   <div className="flex items-center gap-2 text-gray-500">
                     <Users className="h-4 w-4" />
-                    <span className="text-sm">Applications</span>
+
+                    <span className="text-sm">
+                      Applications
+                    </span>
                   </div>
 
                   <p className="mt-2 font-semibold text-[#6A38C2]">
-                    10 Applicants
+                    {application?.length || 0} Applicants
                   </p>
                 </div>
               </div>
@@ -170,7 +237,7 @@ const Description = () => {
           </div>
         </main>
 
-        {/* ================= Job Overview ================= */}
+        {/* ================= JOB OVERVIEW ================= */}
         <aside>
           <div className="sticky top-5 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
 
@@ -201,7 +268,7 @@ const Description = () => {
                   variant="ghost"
                   className="font-semibold text-[#FF6B00]"
                 >
-                  50k - 80k
+                  ${salary}
                 </Badge>
               </div>
 
@@ -218,7 +285,7 @@ const Description = () => {
                 </div>
 
                 <span className="text-sm font-medium text-gray-900">
-                  Dhaka
+                  {location}
                 </span>
               </div>
 
@@ -235,7 +302,7 @@ const Description = () => {
                 </div>
 
                 <span className="text-sm font-medium text-gray-900">
-                  2+ Years
+                  {experience}+ Years
                 </span>
               </div>
 
@@ -255,7 +322,7 @@ const Description = () => {
                   variant="ghost"
                   className="font-semibold text-[#6A38C2]"
                 >
-                  Full Time
+                  {jobType}
                 </Badge>
               </div>
 
@@ -275,7 +342,7 @@ const Description = () => {
                   variant="ghost"
                   className="font-semibold text-red-500"
                 >
-                  Remote
+                  {jobType === "Remote" ? "Remote" : "On-site"}
                 </Badge>
               </div>
 
@@ -295,7 +362,7 @@ const Description = () => {
                   variant="ghost"
                   className="font-semibold text-blue-500"
                 >
-                  10
+                  {position}
                 </Badge>
               </div>
             </div>
@@ -306,13 +373,15 @@ const Description = () => {
                 disabled={isApplied}
                 className="h-12 w-full rounded-lg bg-[#6A38C2] font-semibold text-white shadow-sm transition-all hover:bg-[#5a2fa8] hover:shadow-md disabled:cursor-not-allowed disabled:bg-gray-400"
               >
-                {isApplied ? "Already Applied" : "Apply Now"}
+                {isApplied
+                  ? "Already Applied"
+                  : "Apply Now"}
               </Button>
 
               {!isApplied && (
                 <p className="mt-3 text-center text-xs text-gray-500">
-                  Make sure your profile and resume are updated before
-                  applying.
+                  Make sure your profile and resume are updated
+                  before applying.
                 </p>
               )}
             </div>
