@@ -2,6 +2,7 @@
 import { useParams } from "react-router-dom";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { APPLICATION_API_ENDPOINT } from "../../utils/data.js";
 import {
   BriefcaseBusiness,
   Building2,
@@ -12,15 +13,66 @@ import {
 } from "lucide-react";
 import useGetSingleJob from "../hooks/useGetSingleJob";
 import { useSelector } from "react-redux";
+import axios from "axios";
+import { toast } from "sonner";
+import { useState } from "react";
 
 const Description = () => {
-  const { id } = useParams();
+  const params = useParams();
+  const JobId = params.id;
 
-  const { loading, error } = useGetSingleJob(id);
+  const { loading, error } = useGetSingleJob(JobId);
 
   const { singleJob } = useSelector((store) => store.job);
+  const { user } = useSelector((store) => store.auth);
 
-  const isApplied = false;
+  // Check if current user already applied
+  const isInitiallyApplied = singleJob?.applications?.some(
+    (application) =>
+      application?.applicant?._id?.toString() ===
+      user?._id?.toString()
+  );
+
+  const [isApplied, setIsApplied] = useState(false);
+
+  // Apply status
+  const alreadyApplied = isApplied || isInitiallyApplied;
+
+  const appJobHandler = async () => {
+    if (!user) {
+      toast.error("Please login to apply for this job.");
+      return;
+    }
+
+    if (alreadyApplied) {
+      return;
+    }
+
+    try {
+      const res = await axios.post(
+        `${APPLICATION_API_ENDPOINT}/apply/${JobId}`,
+        {},
+        {
+          withCredentials: true,
+        }
+      );
+
+      console.log("APPLY RESPONSE:", res.data);
+
+      if (res.data.success) {
+        setIsApplied(true);
+
+        toast.success(res.data.message);
+      }
+    } catch (error) {
+      console.error("APPLY ERROR:", error);
+
+      toast.error(
+        error.response?.data?.message ||
+          "Error applying for job. Please try again."
+      );
+    }
+  };
 
   // Loading
   if (loading) {
@@ -66,7 +118,7 @@ const Description = () => {
     experience,
     company,
     createdAt,
-    application,
+    applications,
   } = singleJob;
 
   return (
@@ -229,7 +281,7 @@ const Description = () => {
                   </div>
 
                   <p className="mt-2 font-semibold text-[#6A38C2]">
-                    {application?.length || 0} Applicants
+                    {applications?.length || 0} Applicants
                   </p>
                 </div>
               </div>
@@ -308,6 +360,7 @@ const Description = () => {
 
               {/* Job Type */}
               <div className="flex items-center justify-between gap-4">
+
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-purple-50 p-2">
                     <BriefcaseBusiness className="h-4 w-4 text-[#6A38C2]" />
@@ -370,15 +423,16 @@ const Description = () => {
             {/* Apply Button */}
             <div className="mt-7 border-t pt-6">
               <Button
-                disabled={isApplied}
+                onClick={alreadyApplied ? null : appJobHandler}
+                disabled={alreadyApplied}
                 className="h-12 w-full rounded-lg bg-[#6A38C2] font-semibold text-white shadow-sm transition-all hover:bg-[#5a2fa8] hover:shadow-md disabled:cursor-not-allowed disabled:bg-gray-400"
               >
-                {isApplied
+                {alreadyApplied
                   ? "Already Applied"
                   : "Apply Now"}
               </Button>
 
-              {!isApplied && (
+              {!alreadyApplied && (
                 <p className="mt-3 text-center text-xs text-gray-500">
                   Make sure your profile and resume are updated
                   before applying.
@@ -393,4 +447,3 @@ const Description = () => {
 };
 
 export default Description;
-

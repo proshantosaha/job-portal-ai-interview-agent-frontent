@@ -18,6 +18,9 @@ function useGetSingleJob(jobId) {
         setLoading(true);
         setError(null);
 
+        // Clear old job data
+        dispatch(setSingleJob(null));
+
         const url = `${JOB_API_ENDPOINT}/get/${jobId}`;
 
         console.log("Calling API:", url);

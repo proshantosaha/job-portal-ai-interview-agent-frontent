@@ -10,17 +10,43 @@ const JobCard = ({ job, showActions = true }) => {
   const navigate = useNavigate();
 
 
-  const {company,title,description,position,salary,location,jobType,_id}= job
+  const {company,title,description,position,salary,location,jobType,_id,createdAt}= job
 
 
   const [isBookmarked, setIsBookmarked] = useState(false)
 
+const daysAgo = (dateString) => {
+
+  const createdAt = new Date(dateString);
+
+  if (isNaN(createdAt.getTime())) {
+    return "Recently";
+  }
+
+  const currentTime = new Date();
+
+  const timeDiff = currentTime.getTime() - createdAt.getTime();
+
+  const diffDays = Math.floor(
+    timeDiff / (1000 * 60 * 60 * 24)
+  );
+
+  if (diffDays === 0) {
+    return "Today";
+  }
+
+  if (diffDays === 1) {
+    return "Yesterday";
+  }
+
+  return `${diffDays} days ago`;
+};;
 
   return (
     <article className="flex h-full flex-col rounded-xl border border-gray-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
 
      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-600 ">3 days ago</p>
+        <p className="text-sm text-gray-600 ">{daysAgo(createdAt) === 0 ? "Today" : daysAgo(createdAt)} day ago</p>
           <Button  variant="ghost"
           size="icon"
           onClick={() => setIsBookmarked((prev) => !prev)}>
