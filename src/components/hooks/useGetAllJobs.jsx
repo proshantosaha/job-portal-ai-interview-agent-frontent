@@ -14,10 +14,10 @@ const [error, setError] = useState(null);
       setLoading(true);
       setError(null);
       try {
-        console.log("Calling API:", `${JOB_API_ENDPOINT}/get`);
+        console.log("Calling API:", `${JOB_API_ENDPOINT}/jobs`);
 
         const res = await axios.get(
-          `${JOB_API_ENDPOINT}/get`,
+          `${JOB_API_ENDPOINT}/jobs`,
           {
             withCredentials: true,
           }

@@ -30,6 +30,7 @@ const Navbar = () => {
     try {
       const res = await axios.post(
         `${USER_API_ENDPOINT}/logout`,
+        {},
         {
           withCredentials: true,
         }
@@ -65,16 +66,53 @@ const Navbar = () => {
           {/* Navigation */}
           <nav>
             <ul className="flex items-center gap-6">
-              {navLinks.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    to={link.path}
-                    className="text-sm font-medium text-gray-600 transition-colors hover:text-[#3B82F6]"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
+
+              {/* Recruiter Links */}
+              {user && user.role === "recruiter" ? (
+                <>
+                  <li>
+                    <Link
+                      to="/admin/companies"
+                      className="text-sm font-medium text-gray-600 transition-colors hover:text-[#3B82F6]"
+                    >
+                      Companies
+                    </Link>
+                  </li>
+
+                  <li>
+                    <Link
+                      to="/admin/jobs"
+                      className="text-sm font-medium text-gray-600 transition-colors hover:text-[#3B82F6]"
+                    >
+                      Jobs
+                    </Link>
+                  </li>
+
+                  <li>
+                    <Link
+                      to="/admin/dashboard"
+                      className="text-sm font-medium text-gray-600 transition-colors hover:text-[#3B82F6]"
+                    >
+                      Dashboard
+                    </Link>
+                  </li>
+                </>
+              ) : (
+
+                /* Normal Navigation */
+                navLinks.map((link) => (
+                  <li key={link.name}>
+                    <Link
+                      to={link.path}
+                      className="text-sm font-medium text-gray-600 transition-colors hover:text-[#3B82F6]"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))
+
+              )}
+
             </ul>
           </nav>
 
@@ -141,6 +179,9 @@ const Navbar = () => {
                 {/* Actions */}
                 <div className="mt-4 border-t pt-3">
 
+
+                   {user && user.role === "student" && (
+
                   <Link to="/profile">
                     <Button
                       variant="ghost"
@@ -150,7 +191,7 @@ const Navbar = () => {
                       View Profile
                     </Button>
                   </Link>
-
+                   )}
                   <Button
                     onClick={logoutHandler}
                     variant="ghost"
@@ -174,3 +215,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+

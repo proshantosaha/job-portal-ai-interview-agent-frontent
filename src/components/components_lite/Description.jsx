@@ -1,8 +1,8 @@
 
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { APPLICATION_API_ENDPOINT } from "../../utils/data.js";
+import { APPLICATION_API_ENDPOINT, JOB_API_ENDPOINT } from "../../utils/data.js";
 import {
   BriefcaseBusiness,
   Building2,
@@ -11,115 +11,91 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import useGetSingleJob from "../hooks/useGetSingleJob";
-import { useSelector } from "react-redux";
+// import useGetSingleJob from "../hooks/useGetSingleJob";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { setSingleJob } from "@/redux/jobSlice";
 
 const Description = () => {
   const params = useParams();
-  const JobId = params.id;
+    const navigate = useNavigate();
 
-  const { loading, error } = useGetSingleJob(JobId);
-
+  const jobId = params.id;
+  const dispatch = useDispatch();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const { singleJob } = useSelector((store) => store.job);
-  const { user } = useSelector((store) => store.auth);
+    const { user } = useSelector((store) => store.auth);
 
-  // Check if current user already applied
-  const isInitiallyApplied = singleJob?.applications?.some(
-    (application) =>
-      application?.applicant?._id?.toString() ===
-      user?._id?.toString()
-  );
 
-  const [isApplied, setIsApplied] = useState(false);
+  const isIntiallyApplied =
+    singleJob?.application?.some(
+      (application) => application.applicant === user?._id
+    ) || false;
+  const [isApplied, setIsApplied] = useState(isIntiallyApplied);
 
-  // Apply status
-  const alreadyApplied = isApplied || isInitiallyApplied;
-
-  const appJobHandler = async () => {
+   const applyJobHandler = async () => {
     if (!user) {
-      toast.error("Please login to apply for this job.");
+      toast.error("Please login to apply for this job");
+      navigate("/login");
       return;
     }
-
-    if (alreadyApplied) {
-      return;
-    }
-
     try {
-      const res = await axios.post(
-        `${APPLICATION_API_ENDPOINT}/apply/${JobId}`,
-        {},
-        {
-          withCredentials: true,
-        }
+      const res = await axios.get(
+        `${APPLICATION_API_ENDPOINT}/apply/${jobId}`,
+        { withCredentials: true }
       );
-
-      console.log("APPLY RESPONSE:", res.data);
-
       if (res.data.success) {
         setIsApplied(true);
-
+        const updateSingleJob = {
+          ...singleJob,
+          applications: [...singleJob.applications, { applicant: user?._id }],
+        };
+        dispatch(setSingleJob(updateSingleJob));
+        console.log(res.data);
         toast.success(res.data.message);
       }
     } catch (error) {
-      console.error("APPLY ERROR:", error);
-
-      toast.error(
-        error.response?.data?.message ||
-          "Error applying for job. Please try again."
-      );
+      console.log(error.message);
+      toast.error(error.response.data.message);
     }
   };
+ 
 
-  // Loading
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-lg font-medium text-gray-500">
-          Loading job details...
-        </p>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const fetchSingleJob = async () => {
+      setLoading(true);
+      setError(null);
+      dispatch(setSingleJob(null));
 
-  // Error
-  if (error) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-lg font-medium text-red-500">
-          {error}
-        </p>
-      </div>
-    );
-  }
+      try {
+        const response = await axios.get(`${JOB_API_ENDPOINT}/jobs/${jobId}`, {
+          withCredentials: true,
+        });
+        if(response.data.status){
+          dispatch(setSingleJob(response.data.job)  );
+          setIsApplied(
+            response.data.job?.applications?.some(
+              (application) => application.applicant === user?._id
+            ) 
+          );
+        }else{
+          setError(response.data.message);
+        }
+      } catch (error) {
+        console.error(error);
+        setError("Failed to fetch job details.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  // No job
-  if (!singleJob) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-lg font-medium text-gray-500">
-          Job not found.
-        </p>
-      </div>
-    );
-  }
+    fetchSingleJob();
+  }, [jobId,dispatch]);
 
-  const {
-    title,
-    description,
-    requirements,
-    location,
-    salary,
-    jobType,
-    position,
-    experience,
-    company,
-    createdAt,
-    applications,
-  } = singleJob;
+
 
   return (
     <section className="mx-auto my-8 max-w-7xl px-4">
@@ -137,7 +113,7 @@ const Description = () => {
               </p>
 
               <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">
-                {title}
+                {singleJob?.title}
               </h1>
 
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
@@ -145,22 +121,22 @@ const Description = () => {
                 {/* Company */}
                 <span className="flex items-center gap-1.5">
                   <Building2 className="h-4 w-4" />
-                  {company?.name || "Company"}
+                  {singleJob?.company?.name || "Company"}
                 </span>
 
                 {/* Location */}
                 <span className="flex items-center gap-1.5">
                   <MapPin className="h-4 w-4" />
-                  {location}
+                  {singleJob?.location || "Location"}
                 </span>
 
                 {/* Posted Date */}
                 <span className="flex items-center gap-1.5">
                   <Clock3 className="h-4 w-4" />
 
-                  {createdAt
+                  {singleJob?.createdAt
                     ? `Posted ${new Date(
-                        createdAt
+                        singleJob.createdAt
                       ).toLocaleDateString()}`
                     : "Recently Posted"}
                 </span>
@@ -174,7 +150,7 @@ const Description = () => {
                   variant="secondary"
                   className="bg-purple-50 px-3 py-1 text-[#6A38C2]"
                 >
-                  {jobType}
+                  {singleJob?.jobType}
                 </Badge>
 
                 {/* Work Mode */}
@@ -182,7 +158,7 @@ const Description = () => {
                   variant="secondary"
                   className="bg-red-50 px-3 py-1 text-red-500"
                 >
-                  {jobType === "Remote" ? "Remote" : location}
+                  {singleJob?.jobType === "Remote" ? "Remote" : singleJob?.location}
                 </Badge>
 
                 {/* Position */}
@@ -190,7 +166,7 @@ const Description = () => {
                   variant="secondary"
                   className="bg-blue-50 px-3 py-1 text-blue-500"
                 >
-                  {position} Positions
+                  {singleJob?.position} Positions
                 </Badge>
               </div>
             </div>
@@ -202,7 +178,7 @@ const Description = () => {
               </h2>
 
               <p className="mt-3 whitespace-pre-line text-sm leading-7 text-gray-600 md:text-base">
-                {description}
+                {singleJob?.description}
               </p>
             </section>
 
@@ -212,9 +188,9 @@ const Description = () => {
                 Requirements
               </h2>
 
-              {requirements?.length > 0 ? (
+              {singleJob?.requirements?.length > 0 ? (
                 <ul className="mt-4 space-y-3 text-sm leading-6 text-gray-600 md:text-base">
-                  {requirements.map((requirement, index) => (
+                  {singleJob?.requirements.map((requirement, index) => (
                     <li
                       key={index}
                       className="flex gap-3"
@@ -251,7 +227,7 @@ const Description = () => {
                   </div>
 
                   <p className="mt-2 font-semibold text-gray-900">
-                    {jobType}
+                    {singleJob?.jobType}
                   </p>
                 </div>
 
@@ -266,7 +242,7 @@ const Description = () => {
                   </div>
 
                   <p className="mt-2 font-semibold text-[#FF6B00]">
-                    ${salary}
+                    ${singleJob?.salary}
                   </p>
                 </div>
 
@@ -281,7 +257,7 @@ const Description = () => {
                   </div>
 
                   <p className="mt-2 font-semibold text-[#6A38C2]">
-                    {applications?.length || 0} Applicants
+                    {singleJob?.applications?.length || 0} Applicants
                   </p>
                 </div>
               </div>
@@ -320,7 +296,7 @@ const Description = () => {
                   variant="ghost"
                   className="font-semibold text-[#FF6B00]"
                 >
-                  ${salary}
+                  ${singleJob?.salary}
                 </Badge>
               </div>
 
@@ -337,7 +313,7 @@ const Description = () => {
                 </div>
 
                 <span className="text-sm font-medium text-gray-900">
-                  {location}
+                  {singleJob?.location || "Location"}
                 </span>
               </div>
 
@@ -354,7 +330,7 @@ const Description = () => {
                 </div>
 
                 <span className="text-sm font-medium text-gray-900">
-                  {experience}+ Years
+                  {singleJob?.experience}+ Years
                 </span>
               </div>
 
@@ -375,7 +351,7 @@ const Description = () => {
                   variant="ghost"
                   className="font-semibold text-[#6A38C2]"
                 >
-                  {jobType}
+                  {singleJob?.jobType}
                 </Badge>
               </div>
 
@@ -395,7 +371,7 @@ const Description = () => {
                   variant="ghost"
                   className="font-semibold text-red-500"
                 >
-                  {jobType === "Remote" ? "Remote" : "On-site"}
+                  {singleJob?.jobType === "Remote" ? "Remote" : "On-site"}
                 </Badge>
               </div>
 
@@ -415,7 +391,7 @@ const Description = () => {
                   variant="ghost"
                   className="font-semibold text-blue-500"
                 >
-                  {position}
+                  {singleJob?.position}
                 </Badge>
               </div>
             </div>
@@ -423,22 +399,25 @@ const Description = () => {
             {/* Apply Button */}
             <div className="mt-7 border-t pt-6">
               <Button
-                onClick={alreadyApplied ? null : appJobHandler}
-                disabled={alreadyApplied}
+                onClick={isApplied ? null : applyJobHandler}
+                disabled={isApplied}
                 className="h-12 w-full rounded-lg bg-[#6A38C2] font-semibold text-white shadow-sm transition-all hover:bg-[#5a2fa8] hover:shadow-md disabled:cursor-not-allowed disabled:bg-gray-400"
               >
-                {alreadyApplied
+                {isApplied
                   ? "Already Applied"
                   : "Apply Now"}
               </Button>
 
-              {!alreadyApplied && (
+              {!isApplied && (
                 <p className="mt-3 text-center text-xs text-gray-500">
                   Make sure your profile and resume are updated
                   before applying.
                 </p>
               )}
             </div>
+
+
+            
           </div>
         </aside>
       </div>

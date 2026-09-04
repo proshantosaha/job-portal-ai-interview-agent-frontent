@@ -1,4 +1,5 @@
 import App from "@/App";
+import Companies from "@/components/adminComponent/Companies";
 import Login from "@/components/authebtucation/Login";
 import Registration from "@/components/authebtucation/Registration";
 import Browse from "@/components/components_lite/Browse";
@@ -54,6 +55,11 @@ const router = createBrowserRouter([
         path: "/profile",
         element: <Profile />,
       },
+
+      {path:"/admin/companies",
+        element: <Companies />
+
+      }
     ],
   },
 ]);
