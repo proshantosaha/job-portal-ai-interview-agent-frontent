@@ -1,16 +1,16 @@
-import {configureStore} from "@reduxjs/toolkit";
-import  authSlice from "./authSlice";
-import jobSlice from "./jobSlice";
+
+import { configureStore } from "@reduxjs/toolkit";
+import authReducer from "./authSlice";
 import jobReducer from "./jobSlice";
-
-
+import companyReducer from "./companySlice";
 
 const store = configureStore({
-    reducer: {
-        auth: authSlice,
-        job:jobSlice,
-        jobs:jobReducer
-    },
+  reducer: {
+    auth: authReducer,
+    job: jobReducer,
+    company: companyReducer,
+  },
 });
 
 export default store;
+
