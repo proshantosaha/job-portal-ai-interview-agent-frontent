@@ -2,6 +2,7 @@ import App from "@/App";
 import Companies from "@/components/adminComponent/Companies";
 import CompaniesCreate from "@/components/adminComponent/CompaniesCreate";
 import CompanySetup from "@/components/adminComponent/CompanySetup";
+import AdminJobs from "@/components/adminComponent/AdminJobs";
 import Login from "@/components/authebtucation/Login";
 import Registration from "@/components/authebtucation/Registration";
 import Browse from "@/components/components_lite/Browse";
@@ -68,6 +69,9 @@ const router = createBrowserRouter([
       },
       {path:"/admin/companies/:id",
         element: <CompanySetup />
+
+      },{path:"/admin/jobs",
+        element: <AdminJobs />
 
       }
 

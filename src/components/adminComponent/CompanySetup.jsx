@@ -6,9 +6,12 @@ import { COMPANY_API_ENDPOINT } from "@/utils/data";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useSelector } from "react-redux";
+import useGetCompanyById from "../hooks/useGetCompanyById";
 
 const CompanySetup = () => {
-  const params = useParams();
+    const params = useParams();
+
+useGetCompanyById(params.id);
   const navigate = useNavigate();
   const { singleCompany } = useSelector((store) => store.company);
   const [input, setInput] = useState({
@@ -75,16 +78,21 @@ const CompanySetup = () => {
     }
   };
 
-  useEffect(() => {
-      setInput({
-        name: singleCompany.name || "",
-        description: singleCompany.description || "",
-        website: singleCompany.website || "",
-        location: singleCompany.location || "",
-        file: null,
-      });
-    
-  }, [singleCompany]);
+
+
+useEffect(() => {
+  if (singleCompany) {
+    setInput({
+      name: singleCompany.name || "",
+      description: singleCompany.description || "",
+      website: singleCompany.website || "",
+      location: singleCompany.location || "",
+      file: null,
+    });
+  }
+}, [singleCompany]);
+
+
 
   return (
     <div className="mx-auto my-10 max-w-3xl px-4">
