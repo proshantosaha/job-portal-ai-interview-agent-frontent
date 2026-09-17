@@ -4,9 +4,12 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import CompanyTable from "./CompanyTable";
 import { useNavigate } from "react-router-dom";
+import AdminJobTable from "./AdminJobTable";
+import useGetAllAdminJobs from "../hooks/useGetAllAdminJobs";
 
 const AdminJobs = () => {
   const navigate = useNavigate();
+  useGetAllAdminJobs()
 
   return (
       <div className="mx-auto my-20 max-w-7xl px-4">
@@ -21,11 +24,11 @@ const AdminJobs = () => {
         <Button className="px-6" onClick={() => {
           navigate("/admin/companies/create");
         }}>
-          Add New Company
+         Post new job
         </Button>
       </div>
 
-      <CompanyTable />
+      <AdminJobTable />
     </div>
   );
 };
