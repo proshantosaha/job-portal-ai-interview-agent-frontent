@@ -14,6 +14,7 @@ import Profile from "@/components/components_lite/Profile";
 import TermsConditions from "@/components/components_lite/TermsConditions";
 import React from "react";
 import { createBrowserRouter } from "react-router-dom";
+import PostJob from "@/components/adminComponent/PostJob";
 
 const router = createBrowserRouter([
   {
@@ -70,10 +71,14 @@ const router = createBrowserRouter([
       {path:"/admin/companies/:id",
         element: <CompanySetup />
 
-      },{path:"/admin/jobs",
+      },
+      {path:"/admin/jobs",
         element: <AdminJobs />
+      },
+      {path:"/admin/jobs/create",
+        element: <PostJob />
+      },
 
-      }
 
     ],
   },
