@@ -12,9 +12,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-
-const companyArray= []
+} from "@/components/ui/select";
+import axios from "axios";
+import { JOB_API_ENDPOINT } from "@/utils/data";
+import { useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 
 const PostJob = () => {
   const [input, setInput] = useState({
@@ -29,11 +31,11 @@ const PostJob = () => {
     experience: "",
   });
 
-  const {companies} = useSelector(store => store.company)
+  const navigate = useNavigate();
+  const { companies } = useSelector((store) => store.company);
   const [loading, setLoading] = useState(false);
 
-
-  console.log(companies)
+  console.log(companies);
   const changeEventHandler = (e) => {
     setInput({
       ...input,
@@ -41,33 +43,37 @@ const PostJob = () => {
     });
   };
 
+  const selectChangeHandler = (value) => {
+    const selectedCompany = companies.find(
+      (company) => company.name.toLowerCase() === value,
+    );
+
+    setInput({ ...input, companyId: selectedCompany._id });
+  };
+
   const submitHandler = async (e) => {
     e.preventDefault();
 
-    if (
-      !input.title ||
-      !input.description ||
-      !input.requirements ||
-      !input.location ||
-      !input.salary ||
-      !input.jobType ||
-      !input.position ||
-      !input.companyId ||
-      !input.experience
-    ) {
-      toast.error("Please fill in all fields");
-      return;
-    }
-
     try {
       setLoading(true);
+      const res = await axios.post(`${JOB_API_ENDPOINT}/post`, input, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        withCredentials: true,
+      });
 
-      console.log("JOB DATA:", input);
+      if (res.data.success) {
+        toast.success(res.data.message);
+        navigate("/admin/jobs");
+      } else{
+         toast.error(res.data.message);
+        navigate("/admin/jobs");
+      }
 
-      // API call will be added here
+      res();
     } catch (error) {
-      console.error("Error posting job:", error);
-      toast.error(error.response?.data?.message || "Failed to post job");
+      toast.success(error.response.data.message);
     } finally {
       setLoading(false);
     }
@@ -210,63 +216,54 @@ const PostJob = () => {
             />
           </div>
 
-            <div>
-            <Label htmlFor="experience">Role</Label>
+         
 
-            <Input
-              id="role"
-              type="text"
-              name="role"
-              value={input.role}
-              placeholder="role"
-              className="my-1 focus-visible:ring-0 focus-visible:ring-offset-0 hover:shadow-md hover:shadow-blue-400/30"
-              onChange={changeEventHandler}
-            />
+       
+
+          <div>
+            {" "}
+            {companies.length > 0 && (
+              <Select onValueChange={selectChangeHandler}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select a company" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectGroup>
+                    {companies.map((company) => (
+                      <SelectItem
+                        key={company._id}
+                        value={company.name.toLowerCase()}
+                      >
+                        {company.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
-          {/* Company ID */}
-          <div >
-            <Label htmlFor="companyId">Company ID</Label>
-
-            <Input
-              id="companyId"
-              type="text"
-              name="companyId"
-              value={input.companyId}
-              placeholder="Enter company ID"
-              className="my-1 focus-visible:ring-0 focus-visible:ring-offset-0 hover:shadow-md hover:shadow-blue-400/30"
-              onChange={changeEventHandler}
-            />
-          </div>
-
-
-<div>  {companies.length > 0 && (
-  <Select>
-    <SelectTrigger className="w-full">
-      <SelectValue placeholder="Select a company" />
-    </SelectTrigger>
-
-    <SelectContent>
-      <SelectGroup>
-      {companies.map((company) => (
-        <SelectItem key={company._id} value={company._id}>
-          {company.name}
-        </SelectItem>
-      ))}
-      </SelectGroup>
-    </SelectContent>
-  </Select>
-)}</div>
-  
           {/* Submit */}
           <div className="md:col-span-2">
-            <Button type="submit" disabled={loading} className="w-full">
-              {loading ? "Posting..." : "Post Job"}
-            </Button>
+            {loading ? (
+              <Button type="submit" disabled className="w-full">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Please wait...
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                disabled={companies?.length === 0}
+                className="w-full"
+              >
+                Post Job
+              </Button>
+            )}
 
-            {companyArray.length === 0 &&(
-              <p className="text-sm text-gray-600 font-bold text-center my-3">
-                *please register a company to post jobs*
+            {companies?.length === 0 && (
+              <p className="my-3 text-center text-sm font-bold text-gray-600">
+                * Please register a company to post jobs *
               </p>
             )}
           </div>

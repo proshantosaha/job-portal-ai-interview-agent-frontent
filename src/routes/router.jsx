@@ -15,6 +15,7 @@ import TermsConditions from "@/components/components_lite/TermsConditions";
 import React from "react";
 import { createBrowserRouter } from "react-router-dom";
 import PostJob from "@/components/adminComponent/PostJob";
+import Applicants from "@/components/adminComponent/Applicants";
 
 const router = createBrowserRouter([
   {
@@ -77,6 +78,9 @@ const router = createBrowserRouter([
       },
       {path:"/admin/jobs/create",
         element: <PostJob />
+      },
+      {path:"/admin/jobs/:id/applicants",
+        element: <Applicants />
       },
 
 

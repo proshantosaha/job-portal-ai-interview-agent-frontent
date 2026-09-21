@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,7 +12,9 @@ import {
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 const AdminJobTable = () => {
+  const navigate = useNavigate()
   const { allAdminJobs = [], searchJobByText = "" } = useSelector(
     (store) => store.job,
   );
@@ -101,12 +103,14 @@ const AdminJobTable = () => {
                         
                           <Pencil className="mr-2 h-4 w-4" /> Edit
                         </Button>
+                        <hr/>
                         <Button
                           variant="ghost"
-                          className="w-full justify-start text-red-600 hover:text-red-600"
+                          className="w-full justify-start "
+                          onClick={()=>navigate(`/admin/jobs/${job._id}/applicants`)}
                         >
                         
-                          <Trash2 className="mr-2 h-4 w-4" /> Delete
+                          <Eye className="mr-2 h-4 w-4" /> Applicants
                         </Button>
                       </PopoverContent>
                     </Popover>

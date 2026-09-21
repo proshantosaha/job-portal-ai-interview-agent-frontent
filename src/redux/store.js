@@ -3,12 +3,15 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./authSlice";
 import jobReducer from "./jobSlice";
 import companyReducer from "./companySlice";
+import applicationSlice from "./applicationSlice";
 
 const store = configureStore({
   reducer: {
     auth: authReducer,
     job: jobReducer,
     company: companyReducer,
+    application: applicationSlice,
+
   },
 });
 
